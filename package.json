@@ -1,0 +1,17 @@
+{
+  "name": "products-crud",
+  "version": "1.0.0",
+  "description": "Products CRUD web app: Express web API, JWT auth, image uploads, Bootstrap + Axios client",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
