@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stockroom – Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar topbar">
+    <div class="container">
+      <a class="navbar-brand brand" href="/">Stockroom</a>
+      <div class="d-flex align-items-center gap-2">
+        <span id="whoami" class="text-muted small d-none"></span>
+        <button id="btnChangePassword" class="btn btn-sm btn-outline-dark auth-only d-none">Change password</button>
+        <button id="btnShowLogin" class="btn btn-sm btn-dark">Sign in</button>
+        <button id="btnLogout" class="btn btn-sm btn-outline-dark d-none">Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Products</h1>
+        <p id="resultCount" class="text-muted mb-0">Loading…</p>
+      </div>
+      <div class="d-flex gap-2 auth-only d-none">
+        <button id="btnManageCategories" class="btn btn-outline-dark">Manage categories</button>
+        <button id="btnNewProduct" class="btn btn-accent">Add product</button>
+      </div>
+    </div>
+
+    <div class="row g-2 mb-4">
+      <div class="col-md-4">
+        <label for="filterCategory" class="visually-hidden">Category</label>
+        <select id="filterCategory" class="form-select">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label for="filterSearch" class="visually-hidden">Search</label>
+        <input id="filterSearch" type="search" class="form-control" maxlength="100" placeholder="Search by name or description">
+      </div>
+    </div>
+
+    <div id="products" class="row g-3"></div>
+    <div id="emptyState" class="empty-state d-none">
+      <p class="mb-1 fw-semibold">No products match.</p>
+      <p class="text-muted mb-0">Try another category or search term.</p>
+    </div>
+  </main>
+
+  <!-- Sign-in modal -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="loginForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="loginTitle">Sign in to edit products</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+          <div class="mb-3">
+            <label for="loginUser" class="form-label">Username</label>
+            <input id="loginUser" name="username" class="form-control" autocomplete="username" maxlength="64" required>
+          </div>
+          <div class="mb-1">
+            <label for="loginPass" class="form-label">Password</label>
+            <input id="loginPass" name="password" type="password" class="form-control" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Sign in</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change password modal -->
+  <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="passwordForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="passwordTitle">Change password</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="passwordError" class="alert alert-danger d-none" role="alert"></div>
+          <div class="mb-3">
+            <label for="curPass" class="form-label">Current password</label>
+            <input id="curPass" type="password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="newPass" class="form-label">New password</label>
+            <input id="newPass" type="password" class="form-control" autocomplete="new-password" minlength="12" maxlength="72" required>
+            <div class="form-text">12 to 72 characters. A few random words work well.</div>
+          </div>
+          <div class="mb-1">
+            <label for="newPass2" class="form-label">Repeat new password</label>
+            <input id="newPass2" type="password" class="form-control" autocomplete="new-password" maxlength="72" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Change password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <form id="productForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="productTitle">Add product</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="productError" class="alert alert-danger d-none" role="alert"></div>
+          <input type="hidden" id="productId">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label for="pName" class="form-label">Name</label>
+              <input id="pName" name="name" class="form-control" maxlength="100" required>
+            </div>
+            <div class="col-md-5">
+              <label for="pCategory" class="form-label">Category</label>
+              <select id="pCategory" name="categoryId" class="form-select" required></select>
+            </div>
+            <div class="col-md-6">
+              <label for="pPrice" class="form-label">Price</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input id="pPrice" name="price" type="number" min="0" max="9999999" step="0.01" class="form-control" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="pStock" class="form-label">In stock</label>
+              <input id="pStock" name="stock" type="number" min="0" step="1" class="form-control" value="0">
+            </div>
+            <div class="col-12">
+              <label for="pDescription" class="form-label">Description</label>
+              <textarea id="pDescription" name="description" class="form-control" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="col-md-8">
+              <label for="pImage" class="form-label">Image</label>
+              <input id="pImage" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+              <div class="form-text">JPEG, PNG, GIF or WebP, up to 2 MB.</div>
+              <div id="removeImageWrap" class="form-check mt-2 d-none">
+                <input id="pRemoveImage" name="removeImage" value="true" type="checkbox" class="form-check-input">
+                <label for="pRemoveImage" class="form-check-label">Remove current image</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <img id="imagePreview" class="img-fluid rounded preview" alt="Image preview">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent" id="productSubmit">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Categories modal -->
+  <div class="modal fade" id="categoriesModal" tabindex="-1" aria-labelledby="categoriesTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="categoriesTitle">Categories</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="categoriesError" class="alert alert-danger d-none" role="alert"></div>
+          <ul id="categoriesList" class="list-group mb-3"></ul>
+          <form id="categoryForm" class="input-group" novalidate>
+            <label for="newCategory" class="visually-hidden">New category name</label>
+            <input id="newCategory" class="form-control" maxlength="60" placeholder="New category name" required>
+            <button class="btn btn-accent" type="submit">Add category</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody"></div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/axios.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
